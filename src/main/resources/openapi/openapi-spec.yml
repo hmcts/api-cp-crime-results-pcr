@@ -54,15 +54,13 @@ paths:
         - $ref: "#/components/parameters/CaseUrnPath"
         - $ref: "#/components/parameters/HearingIdPath"
         - $ref: "#/components/parameters/DefendantIdPath"
+        - $ref: "#/components/parameters/CorrelationId"
       responses:
         '200':
           description: PCR Hearing results found
           headers:
             X-Correlation-Id:
-              description: Echoes the request correlation ID for end-to-end tracing
-              schema:
-                type: string
-                format: uuid
+              $ref: "#/components/headers/CorrelationId"
           content:
             application/json:
               schema:
@@ -132,9 +130,29 @@ components:
         type: string
         format: uuid
       example: "7a6b5c4d-3e2f-4109-8a7b-6c5d4e3f2a1b"
+    CorrelationId:
+      in: header
+      name: X-Correlation-Id
+      required: false
+      description: >-
+        Optional ID used to follow this request through the gateway, this API
+        and its backends. If omitted, one is generated. The same value is
+        returned in the X-Correlation-Id response header.
+      schema:
+        type: string
+      example: "3f2c1a8e-5b7d-4e2a-9c1f-0d6b8a4e7f21"
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, as sent by the caller or generated if none was sent.
+      schema:
+        type: string
+      example: "3f2c1a8e-5b7d-4e2a-9c1f-0d6b8a4e7f21"
   responses:
     BadRequest:
       description: Bad input parameter
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -148,6 +166,9 @@ components:
             traceId: "b2f1c3d4e5f60718"
     NotFound:
       description: The case, hearing, or defendant does not exist
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -159,6 +180,9 @@ components:
             traceId: "e5c4d6f708192a3b"
     InternalServerError:
       description: An unexpected error occurred
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:

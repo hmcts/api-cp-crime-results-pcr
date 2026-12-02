@@ -40,6 +40,32 @@ class ApiPolicyTest {
         assertThat(childrenOf("inbound").getFirst().getTagName()).isEqualTo("base");
     }
 
+    @Test
+    void every_early_return_should_set_the_correlation_id_because_global_outbound_does_not_run() {
+        final NodeList returns = policy.getElementsByTagName("return-response");
+        assertThat(returns.getLength()).isPositive();
+        for (int i = 0; i < returns.getLength(); i++) {
+            final List<Element> correlationHeaders = childElements((Element) returns.item(i), "set-header").stream()
+                .filter(e -> "X-Correlation-Id".equals(e.getAttribute("name")))
+                .toList();
+            assertThat(correlationHeaders).hasSize(1);
+            assertThat(correlationHeaders.getFirst().getAttribute("exists-action")).isEqualTo("override");
+            assertThat(correlationHeaders.getFirst().getTextContent().trim())
+                .isEqualTo("@(context.Request.Headers.GetValueOrDefault(\"X-Correlation-Id\", context.RequestId.ToString()))");
+        }
+    }
+
+    private List<Element> childElements(final Element parent, final String tagName) {
+        final List<Element> children = new ArrayList<>();
+        final NodeList nodes = parent.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            if (nodes.item(i).getNodeType() == Node.ELEMENT_NODE && tagName.equals(((Element) nodes.item(i)).getTagName())) {
+                children.add((Element) nodes.item(i));
+            }
+        }
+        return children;
+    }
+
     private Element sectionNamed(final String name) {
         return (Element) policy.getElementsByTagName(name).item(0);
     }
