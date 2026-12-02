@@ -11,7 +11,10 @@ import uk.gov.hmcts.cp.openapi.model.Offence;
 import uk.gov.hmcts.cp.openapi.model.PcrHearingResult;
 import uk.gov.hmcts.cp.openapi.model.ProsecutionCase;
 import uk.gov.hmcts.cp.openapi.model.ResultText;
+import org.springframework.web.bind.annotation.RequestHeader;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.UUID;
 import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -68,6 +71,16 @@ class OpenApiObjectsTest {
     void generated_pcr_api_should_have_expected_methods() {
         assertThat(PcrApi.class)
                 .hasDeclaredMethods("getPcrHearingResults");
+    }
+
+    @Test
+    void correlation_id_should_be_an_optional_string_request_header() throws Exception {
+        final Method method = PcrApi.class.getDeclaredMethod(
+                "getPcrHearingResults", String.class, UUID.class, UUID.class, String.class);
+        final RequestHeader header = method.getParameters()[3].getAnnotation(RequestHeader.class);
+
+        assertThat(header.value()).isEqualTo("X-Correlation-Id");
+        assertThat(header.required()).isFalse();
     }
 
     @Test
