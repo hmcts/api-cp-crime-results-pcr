@@ -11,7 +11,7 @@ apim_product = {
 }
 
 entra_tenant_id = "d44f885c-4fac-47bf-afde-d7d861ec4d7b"
-entra_client_id = "d03af961-b3a6-4b59-ba5e-ad16a6329b6b"
+entra_client_id = "ad54c257-ca30-40fa-bf84-058adbb53b18"
 
 apis = {
   pcrresults = {
