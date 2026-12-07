@@ -1,23 +1,30 @@
 locals {
-  apim_base = "/subscriptions/bd2864ed-4f3e-45ed-9c6a-8d179674bab1/resourceGroups/rg-sps-platform-sbox/providers/Microsoft.ApiManagement/service/sps-api-mgmt-sbox"
+  # Add an APIM instance here only after its first apply has created the product.
+  # Importing earlier fails the plan: the object to import doesn't exist yet.
+  product_id = {
+    "sps-api-mgmt-sbox" = "/subscriptions/bd2864ed-4f3e-45ed-9c6a-8d179674bab1/resourceGroups/rg-sps-platform-sbox/providers/Microsoft.ApiManagement/service/sps-api-mgmt-sbox/products/cp-crime-results-pcr"
+  }
+}
+
+# sbox: the product and its groups were created by hand before this Terraform
+# took them over. They're already in state, so these are no-ops there.
+import {
+  for_each = var.api_mgmt_name == "sps-api-mgmt-sbox" ? toset(["sbox"]) : toset([])
+  to       = module.product.azurerm_api_management_product.product
+  id       = local.product_id[var.api_mgmt_name]
 }
 
 import {
-  to = module.product.azurerm_api_management_product.product
-  id = "${local.apim_base}/products/cp-crime-results-pcr"
+  for_each = var.api_mgmt_name == "sps-api-mgmt-sbox" ? toset(["developers", "guests"]) : toset([])
+  to       = module.product.azurerm_api_management_product_group.access_control_groups[each.key]
+  id       = "${local.product_id[var.api_mgmt_name]}/groups/${each.key}"
 }
 
+# APIM auto-attaches the administrators group to every new product, so the
+# first apply in each instance fails with "already exists" until that link is
+# imported. Hence the follow-up entry in product_id after that first apply.
 import {
-  to = module.product.azurerm_api_management_product_group.access_control_groups["administrators"]
-  id = "${local.apim_base}/products/cp-crime-results-pcr/groups/administrators"
-}
-
-import {
-  to = module.product.azurerm_api_management_product_group.access_control_groups["developers"]
-  id = "${local.apim_base}/products/cp-crime-results-pcr/groups/developers"
-}
-
-import {
-  to = module.product.azurerm_api_management_product_group.access_control_groups["guests"]
-  id = "${local.apim_base}/products/cp-crime-results-pcr/groups/guests"
+  for_each = contains(keys(local.product_id), var.api_mgmt_name) ? toset(["administrators"]) : toset([])
+  to       = module.product.azurerm_api_management_product_group.access_control_groups[each.key]
+  id       = "${local.product_id[var.api_mgmt_name]}/groups/administrators"
 }
