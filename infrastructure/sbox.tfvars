@@ -18,8 +18,19 @@ apis = {
     openapi_spec_path = "../src/main/resources/openapi/openapi-spec.yml"
     display_name      = "Crime Case Prison Court Register API (pcr)"
     path              = "amp/pcr"
-    service_host      = "devamp01-appgw.dev.nl.cjscp"
+    service_host      = "ccp-marketplace.dev.nl.cjscp"
     service_path      = "/pcr"
     revision          = "1"
+  }
+}
+
+# APIM swaps the consumer's token for a CP token (shared token-exchange fragment), so the backend
+# behind the CP oauth gateway accepts it.
+token_exchange = {
+  tenant_id = "e2995d11-9947-4e78-9de6-d44e0603518e" # CP nonlive (mdv)
+  audience  = "d03af961-b3a6-4b59-ba5e-ad16a6329b6b" # spn_amp_api_pcr_publisher (mdv)
+  # "<external consumer client ID>" = "<backend-access app client ID>"
+  client_map = {
+    "378a2954-c99b-4f8d-a35b-e0e70ecd3ea5" = "6e2b811a-29f0-40a3-9af8-2ad42c62d0cd" # amp-test-external-client => amp-cpaccess-consumer-poc-sbox
   }
 }
