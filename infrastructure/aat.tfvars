@@ -18,7 +18,7 @@ apis = {
     openapi_spec_path = "../src/main/resources/openapi/openapi-spec.yml"
     display_name      = "Crime Case Prison Court Register API (pcr)"
     path              = "amp/pcr"
-    service_host      = "prpamp01-appgw.prp.lv.cjscp"
+    service_host      = "ccp-marketplace.prp.lv.cjscp"
     service_path      = "/pcr"
     revision          = "1"
   }
