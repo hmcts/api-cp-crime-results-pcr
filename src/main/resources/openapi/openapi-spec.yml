@@ -54,15 +54,13 @@ paths:
         - $ref: "#/components/parameters/CaseUrnPath"
         - $ref: "#/components/parameters/HearingIdPath"
         - $ref: "#/components/parameters/DefendantIdPath"
+        - $ref: "#/components/parameters/CorrelationId"
       responses:
         '200':
           description: PCR Hearing results found
           headers:
             X-Correlation-Id:
-              description: Echoes the request correlation ID for end-to-end tracing
-              schema:
-                type: string
-                format: uuid
+              $ref: "#/components/headers/CorrelationId"
           content:
             application/json:
               schema:
@@ -110,6 +108,16 @@ components:
         per consumer when their APIM product subscription is provisioned.
 
   parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: >-
+        ID that ties this request to its logs. Send your own to trace a call
+        end to end; if you don't, the gateway sets one. Quote it to support.
+      schema:
+        $ref: "#/components/schemas/CorrelationId"
+
     CaseUrnPath:
       in: path
       name: caseURN
@@ -139,6 +147,9 @@ components:
   responses:
     BadRequest:
       description: Bad input parameter
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -152,6 +163,9 @@ components:
             traceId: "b2f1c3d4e5f60718"
     Unauthorized:
       description: Missing or invalid bearer token or subscription key
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -163,6 +177,9 @@ components:
             traceId: "c3a2b4d5e6f70819"
     Forbidden:
       description: The caller is authenticated but not permitted to read these results
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -174,6 +191,9 @@ components:
             traceId: "d4b3c5e6f708192a"
     NotFound:
       description: The case, hearing, or defendant does not exist
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -185,6 +205,9 @@ components:
             traceId: "e5c4d6f708192a3b"
     InternalServerError:
       description: An unexpected error occurred
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -195,7 +218,20 @@ components:
             timestamp: "2026-07-15T11:33:22.794Z"
             traceId: "f6d5e708192a3b4c"
 
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, as sent or as set by the gateway
+      required: true
+      schema:
+        $ref: "#/components/schemas/CorrelationId"
+
   schemas:
+    CorrelationId:
+      type: string
+      description: >-
+        32 to 64 characters: letters, digits, '.', '_' or '-'.
+      example: 3f2b8c1e-7d4a-4e9b-9c61-2a5d0f8e4b17
+
     HearingResultedEvent:
       type: object
       required: [id, eventType, data]
