@@ -28,8 +28,13 @@ apis = {
 token_exchange = {
   tenant_id = "e2995d11-9947-4e78-9de6-d44e0603518e" # CP nonlive (mdv), serves SIT
   audience  = "d03af961-b3a6-4b59-ba5e-ad16a6329b6b" # spn_amp_api_pcr_publisher (mdv)
-  # "<external consumer client ID>" = "<backend-access app client ID>"
-  client_map = {
-    "e5b947ce-a761-4373-a437-2e21447d4808" = "7b4c0825-444b-42fd-a2a1-08316b566194" # amp-test-external-client (stg) => amp-cpaccess-consumer-preview
+  clients = {
+    amp-test-external-client = {
+      amp_client_id      = "e5b947ce-a761-4373-a437-2e21447d4808" # stg
+      producer_client_id = "7b4c0825-444b-42fd-a2a1-08316b566194" # amp-cpaccess-consumer-preview
+    }
   }
+  # No per-client subscriptions here yet. Add consumers and subscription_key_vault_name, give clients
+  # their keys, then remove this line.
+  require_own_key = false
 }
